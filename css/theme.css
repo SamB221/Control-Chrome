@@ -1,0 +1,119 @@
+:root {
+    color-scheme: light dark;
+    --surface: #fff;
+    --text: #272727;
+    --accent: #b33c00;
+    --track: #858585;
+    --switch-on: #e64d00;
+    --backdrop: linear-gradient(to right, #1d4350, #a43931);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --surface: #1f2228;
+        --text: #f3f4f6;
+        --accent: #ff9666;
+        --track: #727986;
+        --switch-on: #ff660f;
+        --backdrop: linear-gradient(to right, #10242b, #391d1b);
+    }
+}
+
+body {
+    color: var(--text);
+    background-color: var(--surface);
+}
+
+.container {
+    background-color: var(--surface);
+    background-image: url("../icons/control_grey.svg");
+    border-color: var(--track);
+}
+
+.container.active {
+    background-image: url("../icons/control_orange.svg");
+    border-color: var(--accent);
+}
+
+.active h1 {
+    color: var(--accent);
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 34px;
+    flex-shrink: 0;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 34px;
+    background-color: var(--track);
+    -webkit-transition: .3s;
+    transition: .3s;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 26px;
+    width: 26px;
+    left: 4px;
+    bottom: 4px;
+    border-radius: 50%;
+    background-color: white;
+    -webkit-transition: .3s;
+    transition: .3s;
+}
+
+input:checked + .slider {
+    background-color: var(--switch-on);
+}
+
+input:focus-visible + .slider {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+input:checked + .slider:before {
+    -webkit-transform: translateX(26px);
+    -ms-transform: translateX(26px);
+    transform: translateX(26px);
+}
+
+button, .slidertext { cursor: pointer; }
+button, textarea { font: inherit; }
+button:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+footer {
+    text-align: center;
+    font-size: 13px;
+    padding: 0 0 14px;
+}
+
+.coffee {
+    color: inherit;
+    text-decoration: none;
+}
+
+.coffee:hover, .coffee:focus-visible {
+    color: var(--coffee-hover, var(--accent));
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}

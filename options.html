@@ -1,42 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
     <head>
+        <meta charset="utf-8">
+        <title>Control for Reddit preferences</title>
+        <link rel="stylesheet" href="css/theme.css">
         <link rel="stylesheet" href="css/options.css">
     </head>
     <body>
         <div id=c1 class="container">
-            <h1 id="title">Preferences:</h1>
+            <h1 id="title">Preferences</h1>
             <div id=c2 class="formContainer">
-                <form>
-                    <label class="switch">
-                        <input type="checkbox" id="0" name="main">
-                        <span class="slider"></span>
-                    </label>
-                    <label id="label0" class="slidertext" for="0"> Remove main feeds</label><br>
-                    <label class="switch">
-                        <input type="checkbox" id="1" name="subreddits">  
-                        <span class="slider"></span>
-                    </label>
-                    <label id="label1" class="slidertext" for="1"> Remove subreddits</label><br>
-                    <label class="switch">
-                        <input type="checkbox" id="2" name="sidebar">  
-                        <span class="slider"></span>
-                    </label>
-                    <label id="label2" class="slidertext" for="2"> Remove left sidebar</label><br>
-                    <label class="switch">
-                        <input type="checkbox" id="3" name="notifs"">
-                        <span class="slider"></span>
-                    </label>
-                    <label id="label3" class="slidertext" for="3"> Remove notifications</label><br>
-                    <label class="switch">
-                        <input type="checkbox" id="4" name="grayscale"">
-                        <span class="slider"></span>
-                    </label>
-                    <label id="label4" class="slidertext" for="4"> Apply grayscale</label>
-                </form> 
+                <form id="toggles"></form>
             </div>
+            <form id="allowlist">
+                <h2><label for="communities">Subreddit allowlist</label></h2>
+                <p id="hint">Keep these feeds visible when “Hide subreddit feeds” is on. Separate names with commas or new lines.</p>
+                <textarea id="communities" rows="3" spellcheck="false" aria-describedby="hint" placeholder="r/science, r/books"></textarea>
+                <div class="actions">
+                    <button type="submit">Save allowlist</button>
+                    <span role="status"></span>
+                </div>
+            </form>
         </div>
-        <p id="footer">Control for Reddit</p>
+        <footer>Control for Reddit · <a class="coffee" href="https://buymeacoffee.com/sambardsley" target="_blank" rel="noopener noreferrer">☕ Buy me a coffee</a></footer>
+        <script src="js/preferences.js"></script>
         <script src="js/options.js"></script>
     </body>
 </html>

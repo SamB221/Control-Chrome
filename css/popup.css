@@ -1,91 +1,38 @@
-h1 {
-    text-align: center;
-    font-size: 33px;
-    margin-bottom: 15px;
+body {
+    margin: 0;
+    width: 310px;
+    font: 16px Verdana, sans-serif;
 }
 
 .container {
-    width: 300px;
-    height: 300px;
-
-    background-image: url("../icons/control_grey.svg");
+    padding: 18px 22px 12px;
     background-repeat: no-repeat;
-    background-position: 80px 10px; 
-    background-color: white;
+    background-position: 80px 10px;
 }
 
-.formContainer {
+h1 {
+    font-size: 27px;
+    text-align: center;
+    margin: 0 0 16px;
+}
+
+.setting {
     display: flex;
+    gap: 14px;
     align-items: center;
-    justify-content: center;
-    font-size: 17px;
-    font-weight: 500;
+    padding: 6px 0;
 }
 
-#footer {
-    bottom: 0%;
-    margin-left: 8px;
-    position: fixed;
-    font-size: 10px;
+#manage {
+    width: 100%;
+    padding: 14px;
+    background: var(--surface);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: bold;
+    border: none;
+    border-top: 1px solid var(--track);
+    outline-offset: -4px;
 }
 
-body {
-    margin: 0;
-    font-family: Verdana, sans-serif;
-    width: 300px;
-    height: 300px;
-}
-
-.switch {
-    position: relative;
-    display: inline-block;
-    width: 60px;
-    height: 34px;
-    margin-bottom: 10px;
-}
-  
-.switch input { 
-    opacity: 0;
-    width: 0;
-    height: 0;
-}
-  
-.slider {
-    position: absolute;
-    cursor: pointer;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    border-radius: 34px;
-    background-color: #ccc;
-    -webkit-transition: .3s;
-    transition: .3s;
-}
-  
-.slider:before {
-    position: absolute;
-    content: "";
-    height: 26px;
-    width: 26px;
-    left: 4px;
-    bottom: 4px;
-    border-radius: 50%;
-    background-color: white;
-    -webkit-transition: .3s;
-    transition: .3s;
-}
-  
-input:checked + .slider {
-    background-color: #FF5700;
-}
-  
-input:focus + .slider {
-    box-shadow: 0 0 1px #FF5700;
-}
-  
-input:checked + .slider:before {
-    -webkit-transform: translateX(26px);
-    -ms-transform: translateX(26px);
-    transform: translateX(26px);
-}
+#manage:hover { text-decoration: underline; }

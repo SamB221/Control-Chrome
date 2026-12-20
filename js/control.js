@@ -1,188 +1,75 @@
-class Sheet {
-    /* each sheet has two lists of regex urls. whiteList represents
-     * url patterns for which the rules MUST apply over blacklist, and blacklist 
-     * represents url patterns which should not have the rules applied. All other 
-     * urls that do not match either have the rules applied by default.
-     */
-    constructor(name, whiteList, blackList, hrefs) {
-        this.name = name;
-        this.whiteList = whiteList;
-        this.blackList = blackList;
-        this.hrefs = hrefs;
-    }
-  
-    appliesTo(currentUrl) {
-        if (this.whiteList.length == 0 && this.blackList.length == 0) return false;
-
-        for (let i = 0; i < this.whiteList.length; i++) {
-            if (this.whiteList[i].test(currentUrl)) return true;
-        }
-
-        for (let i = 0; i < this.blackList.length; i++) {
-            if (this.blackList[i].test(currentUrl)) return false;
-        }
-
-        return true;
-    }
-
-    blockAssigned() {
-        if (this.name == "sidebar") {
-            removeLeftSidebar();
-        } else {
-            // blocks main content on given page
-            let elements = document.querySelectorAll('main[class]');
-            elements.forEach((element) => {
-                element.remove();
-            });
-        }
-    }
-
-    blockLinks() {
-        if (this.name == "subreddits") {
-            const del = document.querySelectorAll("reddit-recent-pages");
-            del.forEach((element) => {
-                element.remove();
-            });
-
-            const elementsWithoutHref = document.querySelectorAll('[name="LeftNavCommunitiesSection_sNHRQN"]');
-            elementsWithoutHref.forEach(element => {
-                element.remove();
-            });
-        } else if (this.name == "main_page") {
-            const element = document.querySelector('left-nav-top-section');
-            if (element != null) element.remove();
-        }
-
-        for (let i = 0; i < this.hrefs.length; i++) {
-            removeLinks(this.hrefs[i]);
-        }
-    }
-
-    reAddLinks() {
-        for (let i = 0; i < this.hrefs.length; i++) {
-            addLinks(this.hrefs[i]);
-        }
-    }
+// Only target feed routes. A subreddit can also contain wikis, posts and forms.
+function feedType(path, allowlist) {
+    if (path === '/' || /^\/(hot|new|rising|controversial|top|best)\/?$/i.test(path)) return 'main';
+    const match = /^\/r\/([a-z0-9_+]+)(?:\/(?:hot|new|rising|controversial|top|best))?\/?$/i.exec(path);
+    if (!match) return null;
+    const names = match[1].toLowerCase().split('+');
+    if (names.length === 1 && ['all', 'popular'].includes(names[0])) return 'main';
+    // Mixed feeds are exempt only if every community is allowed.
+    if (Array.isArray(allowlist) && names.every(name => allowlist.includes(name))) return null;
+    return 'subreddit';
 }
 
-// all the possible stylesheets to be turned on
-const sheets = [
-    new Sheet("main_page", 
-        [new RegExp("^.*://.*\\.reddit\\.com/r/all.*$"),
-        new RegExp("^.*://.*\\.reddit\\.com/r/popular.*$"),
-        new RegExp("^.*://.*\\.reddit\\.com.$")], 
-        [new RegExp("^.*://.*\\.reddit\\.com/r.*$"),
-        new RegExp("^.*://.*\\.reddit.com/settings/*"),
-        new RegExp("^.*://.*\\.reddit.com/submit*"),
-        new RegExp("^.*://.*\\.reddit.com/media*")],
-        ["/?feed=home"]),
-    new Sheet("subreddits", 
-        [],
-        [new RegExp("^.*://.*\\.reddit\\.com/r/.*/comments/.*$"),
-        new RegExp("^.*://.*\\.reddit\\.com/r/all.*$"),
-        new RegExp("^.*://.*\\.reddit\\.com/r/popular.*$"),
-        new RegExp("^.*://.*\\.reddit\\.com.$"),
-        new RegExp("^.*://.*\\.reddit\\.com/\\?.*$"),
-        new RegExp("^.*://.*\\.reddit\\.com/user/.*$"),
-        new RegExp("^.*://.*\\.reddit.com/settings/*"),
-        new RegExp("^.*://.*\\.reddit.com/submit*"),
-        new RegExp("^.*://.*\\.reddit.com/media*")],
-        ["recent_menu", "communities_menu"]),
-    new Sheet("sidebar", [new RegExp("^.*://.*\\.reddit\\.com.*")], [], []),
-    new Sheet("notifications", [], [], ["inbox"]),
-    new Sheet("grayscale", [], [], [])
-];
+const style = document.createElement('style');
+let preferences = {};
+let lastUrl;
 
-initialize();
-
-function initialize() {
-    var currentUrl = window.location.href;
-    // accesses preferences from storage to determine style sheets
-    chrome.storage.sync.get(null, function(data) {
-        sheets.forEach((sheet, index) => {
-            console.log(sheet.name);
-            if (!data[index]) {
-                if (sheet.name == "grayscale") {
-                    document.documentElement.style.filter = 'grayscale(0%)';
-                } else if (sheet.name == "notifications") {
-                    sheet.reAddLinks();
-                }
-            } else if (sheet.name == "grayscale") {
-                document.documentElement.style.filter = 'grayscale(100%)';
-            } else if (sheet.appliesTo(currentUrl)) {
-                sheet.blockAssigned(); 
-                sheet.blockLinks();
-            } else {
-                sheet.blockLinks();
-            }
-        });
-    });
-}
-
-function removeLinks(elementName) {
-    // Select all <a> tags 
-    let elementsWithHref = document.querySelectorAll('[href]');
-    // Iterate through each <a> tag and check its href attribute
-    elementsWithHref.forEach(element => {
-        const href = element.getAttribute('href');
-        // Check if href attribute contains the desired substring
-        if (href.includes(elementName)) {
-            element.remove();
-        }
-    });
-
-    const elementsWithoutHref = document.querySelectorAll('[data-part="'+elementName+'"]');
-
-    elementsWithoutHref.forEach(element => {
-        element.style.visibility = "hidden";
-        element.style.pointerEvents = 'none';
-    });
-}
-
-function addLinks(elementName) {
-    const elementsWithoutHref = document.querySelectorAll('[data-part="'+elementName+'"]');
-
-    elementsWithoutHref.forEach(element => {
-        element.style.visibility = "visable";
-        element.style.pointerEvents = 'auto';
-    });
-}
-
-function removeLeftSidebar() {
-    const masthead = document.querySelector(".masthead");
-    if (masthead != null) masthead.remove();
-    const sidebar = document.getElementById("left-sidebar");
-    if (sidebar != null) sidebar.remove();
-    const container = document.getElementById("left-sidebar-container");
-    if (container != null) container.remove();
-    //const recents = document.querySelector("recent-posts");
-    //if (recents != null) recents.remove();
-}
-
-// reloads upon message from extension's popup
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-    if (message.action.includes('reloadCSS')) {
-        currentSheet = sheets[Number(message.action.slice(-1))];
-        if (currentSheet.name == "grayscale" || currentSheet.name == "notifications") {
-            initialize();
-        } else {
-            if (currentSheet.appliesTo(window.location.href)) {
-                location.reload(); 
-            } else {
-                initialize();
+function applyPreferences() {
+    if (!document.documentElement) return;
+    lastUrl = location.href;
+    const feed = feedType(location.pathname, preferences.allowlist);
+    const hidden = [];
+    const invisible = [];
+    if ((preferences[0] && feed === 'main') || (preferences[1] && feed === 'subreddit')) {
+        hidden.push(location.hostname === 'old.reddit.com' ? '[role="main"]' : 'main[class]');
+    }
+    if (preferences[0]) {
+        hidden.push('left-nav-top-section', 'a[href="/?feed=home"]');
+        invisible.push('[data-part="/?feed=home"]');
+    }
+    if (preferences[1]) {
+        hidden.push('reddit-recent-pages', '[name^="LeftNavCommunitiesSection"]',
+            '[href="recent_menu"]', '[href="communities_menu"]');
+        invisible.push('[data-part="recent_menu"]', '[data-part="communities_menu"]');
+    }
+    if (preferences[2]) {
+        hidden.push('#left-sidebar', '#left-sidebar-container');
+    }
+    if (preferences[3]) {
+        // Match Reddit destinations exactly, including query strings and fragments.
+        for (const path of ['/message/inbox', '/notifications']) {
+            for (const prefix of new Set(['', location.origin, 'https://www.reddit.com', 'https://old.reddit.com'])) {
+                const url = prefix + path;
+                hidden.push(`a[href="${url}"]`, `a[href^="${url}/"]`,
+                    `a[href^="${url}?"]`, `a[href^="${url}#"]`);
             }
         }
+        invisible.push('[data-part="inbox"]');
     }
+
+    const rules = [];
+    if (hidden.length) rules.push(`${hidden.join(', ')} { display: none !important; }`);
+    if (invisible.length) rules.push(`${invisible.join(', ')} { visibility: hidden !important; pointer-events: none !important; }`);
+    if (preferences[4]) rules.push('html { filter: grayscale(100%) !important; }');
+
+    const css = rules.join('\n');
+    if (style.textContent !== css) style.textContent = css;
+    if (!style.isConnected) (document.head || document.documentElement).append(style);
+}
+
+function checkNavigation() {
+    if (location.href !== lastUrl || !style.isConnected) applyPreferences();
+}
+
+if (window.navigation) {
+    window.navigation.addEventListener('currententrychange', checkNavigation);
+} else {
+    // Older browsers have no event for pushState. Only compare URLs there.
+    new MutationObserver(checkNavigation).observe(document, { subtree: true, childList: true });
+}
+window.addEventListener('pageshow', checkNavigation);
+document.addEventListener('DOMContentLoaded', checkNavigation);
+watchPreferences(values => {
+    preferences = values;
+    applyPreferences();
 });
-
-// reinitializing when navigating within website
-let lastUrl = location.href; 
-new MutationObserver(() => {
-  const url = location.href;
-  if (url !== lastUrl) {
-    lastUrl = url;
-    initialize();
-  }
-}).observe(document, {subtree: true, childList: true});
-
-document.addEventListener('DOMContentLoaded', initialize);
